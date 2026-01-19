@@ -205,89 +205,201 @@ const WorldMap = ({ books, onSelectIsland, onOpenLib }: any) => {
 };
 
 const IslandView = ({ index, books, onBack, plantingBook, onPlantComplete, onOpenBalloon, onOpenAdd, isPartyMode }: any) => {
+
   const theme = ISLAND_CONFIG[index];
+
   const islandBooks = books.slice(index * BOOKS_PER_ISLAND, (index + 1) * BOOKS_PER_ISLAND);
+
   const plantedBooks = islandBooks.filter((b: any) => b.status === 'read' && b.decorationType);
+
   const villager = VILLAGERS[index % VILLAGERS.length];
+
   
+
   const isPlantingMode = !!plantingBook;
+
   const isFull = islandBooks.length === BOOKS_PER_ISLAND && plantedBooks.length === BOOKS_PER_ISLAND;
+
   const hasAvailableBooks = islandBooks.some((b: any) => b.status === 'unread' && !b.isArchived);
+
   
+
+  // 檢查庫存 (Active Books)
+
+  const activeBooksCount = islandBooks.filter((b: any) => !b.isArchived).length;
+
+  const isStockEnough = activeBooksCount >= BOOKS_PER_ISLAND;
+
+  
+
   const targetSlot = isPlantingMode ? SLOT_POSITIONS[plantedBooks.length] : null;
 
+
+
   // 自動播放派對音效
+
   useEffect(() => {
+
       if (isPartyMode) playSound('success');
+
   }, [isPartyMode]);
 
+
+
   return (
+
     <div style={{ position: 'fixed', inset: 0, background: theme.bg, zIndex: 200, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+
       
+
       {isPartyMode && (
+
           <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 50 }}>
+
               <div style={{ position: 'absolute', top: '20%', left: '20%', fontSize: '3rem', animation: 'hearts 1s infinite' }}>❤️</div>
+
               <div style={{ position: 'absolute', top: '30%', right: '25%', fontSize: '3rem', animation: 'hearts 1.2s infinite' }}>🎵</div>
+
               <div style={{ position: 'absolute', top: '50%', left: '10%', fontSize: '3rem', animation: 'hearts 1.5s infinite' }}>✨</div>
+
           </div>
+
       )}
+
+
 
       <div style={{ position: 'absolute', top: 20, left: 20, right: 20, display: 'flex', justifyContent: 'space-between', zIndex: 100 }}>
+
          <button onClick={() => { playSound('click'); onBack(); }} style={{ background: 'none', border: 'none', fontSize: '2rem', cursor: 'pointer' }}>🔙</button>
+
          <div style={{ background: 'rgba(255,255,255,0.8)', padding: '5px 15px', borderRadius: '20px', fontWeight: 'bold' }}>{theme.name}</div>
+
          <div style={{ width: 40 }} />
+
       </div>
+
+
 
       <div className="floating" style={{ width: '90vw', maxWidth: '500px', aspectRatio: '16/10', position: 'relative' }}>
+
          <div className="chat-bubble" style={{ position: 'absolute', top: '-15%', left: '50%', transform: 'translateX(-50%)', background: 'white', padding: '10px 20px', borderRadius: '20px', border: '4px solid #8B4513', zIndex: 50, whiteSpace: 'nowrap' }}>
-             {isPartyMode ? "好好聽的故事！再一次！" : isPlantingMode ? "點擊發光的地方種下它！" : isFull ? "這座島太完美了！" : !hasAvailableBooks ? "沒有書可讀了，請放新書！" : "快去找氣球來建設這裡！"}
+
+             {isPartyMode ? "好好聽的故事！再一次！" : isPlantingMode ? "點擊發光的地方種下它！" : isFull ? "這座島太完美了！" : !isStockEnough ? `庫存不足！還差 ${BOOKS_PER_ISLAND - activeBooksCount} 本` : !hasAvailableBooks ? "全部讀完囉！請放新書" : "快去找氣球來建設這裡！"}
+
          </div>
+
+
 
          <svg viewBox="0 0 500 300" style={{ width: '100%', height: '100%', filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.2))' }}>
+
             <path d="M 50 150 Q 250 50 450 150 Q 450 200 250 260 Q 50 200 50 150" fill={theme.land} stroke="white" strokeWidth="6" />
+
          </svg>
 
+
+
          <div style={{ position: 'absolute', inset: 0 }}>
+
              <div style={{ position: 'absolute', top: '20%', left: '50%', transform: 'translateX(-50%)', fontSize: '5rem', zIndex: 10 }}>{theme.icon}</div>
-             <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translateX(-50%)', fontSize: '3rem', zIndex: 30, animation: isPartyMode ? 'dance 0.5s infinite' : 'bounce 2s infinite' }}>{villager}</div>
+
+             <div style={{ 
+
+                 position: 'absolute', top: '50%', left: '50%', transform: 'translateX(-50%)', 
+
+                 fontSize: '3rem', zIndex: 30, 
+
+                 animation: isPartyMode ? 'dance 0.5s infinite' : 'bounce 2s infinite' 
+
+             }}>
+
+                 {villager}
+
+             </div>
+
+
 
              {plantedBooks.map((b: any, i: number) => (
+
                  <div key={b.id} style={{ position: 'absolute', left: SLOT_POSITIONS[i].x, top: SLOT_POSITIONS[i].y, fontSize: '3rem', transform: 'translate(-50%, -50%)', animation: 'popIn 0.5s', zIndex: 20 }}>
+
                      {b.decorationType}
+
                  </div>
+
              ))}
 
+
+
              {isPlantingMode && targetSlot && (
+
                  <div className="planting-spot" style={{ position: 'absolute', left: targetSlot.x, top: targetSlot.y, transform: 'translate(-50%, -50%)', zIndex: 100 }} onClick={() => { playSound('magic'); onPlantComplete(); }}>
+
                      <span style={{ fontSize: '2rem', opacity: 0.5 }}>🌱</span>
+
                  </div>
+
              )}
+
          </div>
+
       </div>
 
+
+
       {!isPlantingMode && !isFull && (
-          hasAvailableBooks ? (
-            <div onClick={() => { playSound('click'); onOpenBalloon(); }} className="btn-bounce" style={{ position: 'absolute', bottom: 50, background: '#FF6B6B', padding: '15px 40px', borderRadius: '50px', border: '4px solid white', fontSize: '1.5rem', fontWeight: 'bold', color: 'white', cursor: 'pointer', boxShadow: '0 6px 10px rgba(0,0,0,0.2)' }}>
-                🎈 找氣球
-            </div>
+
+          isStockEnough ? (
+
+              hasAvailableBooks ? (
+
+                <div onClick={() => { playSound('click'); onOpenBalloon(); }} className="btn-bounce" style={{ position: 'absolute', bottom: 50, background: '#FF6B6B', padding: '15px 40px', borderRadius: '50px', border: '4px solid white', fontSize: '1.5rem', fontWeight: 'bold', color: 'white', cursor: 'pointer', boxShadow: '0 6px 10px rgba(0,0,0,0.2)' }}>
+
+                    🎈 找氣球
+
+                </div>
+
+              ) : (
+
+                <div onClick={() => { playSound('click'); onOpenAdd(); }} className="btn-bounce" style={{ position: 'absolute', bottom: 50, background: '#4CAF50', padding: '15px 40px', borderRadius: '50px', border: '4px solid white', fontSize: '1.5rem', fontWeight: 'bold', color: 'white', cursor: 'pointer', boxShadow: '0 6px 10px rgba(0,0,0,0.2)' }}>
+
+                    ➕ 放入新書
+
+                </div>
+
+              )
+
           ) : (
-            <div onClick={() => { playSound('click'); onOpenAdd(); }} className="btn-bounce" style={{ position: 'absolute', bottom: 50, background: '#4CAF50', padding: '15px 40px', borderRadius: '50px', border: '4px solid white', fontSize: '1.5rem', fontWeight: 'bold', color: 'white', cursor: 'pointer', boxShadow: '0 6px 10px rgba(0,0,0,0.2)' }}>
-                ➕ 放入新書
-            </div>
+
+              <div onClick={() => { playSound('click'); onOpenAdd(); }} className="btn-bounce" style={{ position: 'absolute', bottom: 50, background: '#FF9800', padding: '15px 40px', borderRadius: '50px', border: '4px solid white', fontSize: '1.2rem', fontWeight: 'bold', color: 'white', cursor: 'pointer', boxShadow: '0 6px 10px rgba(0,0,0,0.2)', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+
+                  <span>⚠️ 書本不足</span>
+
+                  <span style={{ fontSize: '0.9rem' }}>目前 {activeBooksCount}/5 本</span>
+
+              </div>
+
           )
+
       )}
+
     </div>
+
   );
+
 };
 
-const QuickAddModal = ({ onClose, onAdd }: any) => {
+const QuickAddModal = ({ onClose, onAdd, currentCount, targetCount }: any) => {
     const [title, setTitle] = useState('');
     const [icon, setIcon] = useState(EMOJI_OPTIONS[0]);
+    // 顯示還差幾本
+    const remaining = targetCount ? Math.max(0, targetCount - currentCount) : 0;
 
     return (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', zIndex: 3000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div style={{ background: 'white', padding: '30px', borderRadius: '20px', width: '90%', maxWidth: '400px', animation: 'popIn 0.3s' }}>
-                <h2 style={{ textAlign: 'center', color: '#5D4037', fontFamily: 'Fredoka One' }}>放入新寶藏</h2>
+                <h2 style={{ textAlign: 'center', color: '#5D4037', fontFamily: 'Fredoka One' }}>
+                    {targetCount ? `還差 ${remaining} 本書` : '放入新寶藏'}
+                </h2>
                 <input className="modal-input" placeholder="輸入書名..." value={title} onChange={e => setTitle(e.target.value)} autoFocus />
                 <div className="emoji-grid">
                     {EMOJI_OPTIONS.map(emo => (
@@ -295,8 +407,21 @@ const QuickAddModal = ({ onClose, onAdd }: any) => {
                     ))}
                 </div>
                 <div style={{ display: 'flex', gap: '10px' }}>
-                    <button onClick={onClose} style={{ flex: 1, padding: '15px', borderRadius: '15px', border: 'none', background: '#DDD', fontWeight: 'bold', cursor: 'pointer' }}>取消</button>
-                    <button onClick={() => { if(title) { playSound('success'); onAdd(title, icon); } }} style={{ flex: 1, padding: '15px', borderRadius: '15px', border: 'none', background: '#4CAF50', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}>確定</button>
+                    <button onClick={onClose} style={{ flex: 1, padding: '15px', borderRadius: '15px', border: 'none', background: '#DDD', fontWeight: 'bold', cursor: 'pointer' }}>
+                        {remaining > 0 ? '稍後再補' : '完成'}
+                    </button>
+                    <button 
+                        onClick={() => { 
+                            if(title) { 
+                                playSound('success'); 
+                                onAdd(title, icon); 
+                                setTitle(''); // 清空，方便連續輸入
+                            } 
+                        }} 
+                        style={{ flex: 1, padding: '15px', borderRadius: '15px', border: 'none', background: '#4CAF50', color: 'white', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                        {remaining > 1 ? '加入並繼續' : '加入'}
+                    </button>
                 </div>
             </div>
         </div>
@@ -458,11 +583,15 @@ function App() {
 
   const handleAddBook = (title: string, icon: string) => {
     setBooks([...books, { id: Date.now().toString(), title, icon, status: 'unread', readCount: 0 }]);
-    setShowAddModal(false);
+    // 移除自動關閉
   };
 
   const handleToggleArchive = (id: string) => { setBooks(books.map(b => b.id === id ? { ...b, isArchived: !b.isArchived } : b)); };
   const handleDeleteBook = (id: string) => { setBooks(books.filter(b => b.id !== id)); };
+
+  // 計算當前島嶼庫存
+  const currentIslandBooks = books.slice(activeIsland * BOOKS_PER_ISLAND, (activeIsland + 1) * BOOKS_PER_ISLAND);
+  const activeBooksInIsland = currentIslandBooks.filter(b => !b.isArchived).length;
 
   return (
     <>
@@ -517,7 +646,14 @@ function App() {
          </div>
       )}
 
-      {showAddModal && <QuickAddModal onClose={() => setShowAddModal(false)} onAdd={handleAddBook} />}
+      {showAddModal && (
+          <QuickAddModal 
+            onClose={() => setShowAddModal(false)} 
+            onAdd={handleAddBook} 
+            currentCount={activeBooksInIsland} 
+            targetCount={BOOKS_PER_ISLAND}
+          />
+      )}
     </>
   );
 }
