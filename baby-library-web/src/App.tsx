@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 
 // --- 資料與型別 ---
@@ -545,7 +545,7 @@ function App() {
   const handleReadConfirm = () => {
       playSound('success');
       if (tempBook) {
-          const newBooks = books.map(b => b.id === tempBook.id ? { ...b, status: 'read', readCount: b.readCount + 1 } : b);
+          const newBooks = books.map(b => b.id === tempBook.id ? { ...b, status: 'read' as BookStatus, readCount: b.readCount + 1 } : b);
           setBooks(newBooks);
           if (tempBook.decorationType) {
               setTempBook(null);
@@ -556,7 +556,7 @@ function App() {
               return;
           }
           const bookIndex = books.findIndex(b => b.id === tempBook.id);
-          setPlantingBook(newBooks[bookIndex]);
+          setPlantingBook(newBooks[bookIndex] as Book);
           setTempBook(null);
           setView('reward'); 
       }
